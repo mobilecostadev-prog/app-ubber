@@ -1,0 +1,499 @@
+openapi: 3.0.3
+info:
+  title: Ubber API
+  description: |
+    API REST do aplicativo Ubber com três perfis: Passageiro, Motorista e Administrador.
+
+    Principais recursos:
+    - Cadastro e consulta de usuários (passageiro, motorista, admin)
+    - Solicitação e gerenciamento de corridas
+    - Cadastro de motoristas e veículos
+    - Pagamentos e avaliações de corridas
+    - Autenticação e login com Gmail via Google OAuth
+  version: 1.0.0
+  contact:
+    name: Suporte Ubber
+    email: suporte@ubber.com
+servers:
+  - url: http://localhost:3000/api
+    description: Servidor de desenvolvimento local
+  - url: https://api.ubber.com/api
+    description: Servidor de produção
+
+tags:
+  - name: users
+    description: Cadastro e consulta de usuários
+  - name: rides
+    description: Solicitação e acompanhamento de corridas
+  - name: drivers
+    description: Cadastro de motoristas e veículos
+  - name: payments
+    description: Pagamentos de corridas
+  - name: auth
+    description: Autenticação e login com Gmail via Google OAuth
+
+paths:
+  /auth/google:
+    get:
+      summary: Inicia o login com Gmail (Google OAuth)
+      description: |
+        Redireciona o usuário para a tela de consentimento do Google.
+        Após a autorização, o Google redireciona para `/auth/google/callback`.
+      tags: [auth]
+      responses:
+        '302':
+          description: Redirecionamento para a tela de login do Google
+        '500':
+          description: Google OAuth não configurado no servidor
+
+  /auth/google/callback:
+    get:
+      summary: Callback do Google OAuth após login com Gmail
+      description: |
+        Recebe o código de autorização do Google, troca por access_token,
+        busca o perfil do usuário e cria ou vincula a conta ao usuário local.
+      tags: [auth]
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Código de autorização retornado pelo Google
+        - name: error
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Erro retornado pelo Google, se houver
+      responses:
+        '200':
+          description: Usuário autenticado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                  provider:
+                    type: string
+                    example: google
+                  accessToken:
+                    type: string
+                  refreshToken:
+                    type: string
+                  expiresAt:
+                    type: integer
+                  picture:
+                    type: string
+        '400':
+          description: Código ausente ou credenciais inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Erro interno na autenticação
+
+  /users:
+    get:
+      summary: Lista todos os usuários
+      tags: [users]
+      responses:
+        '200':
+          description: Lista de usuários
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+    post:
+      summary: Cria um novo usuário
+      tags: [users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        '201':
+          description: Usuário criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Dados inválidos
+
+  /users/{id}:
+    get:
+      summary: Busca um usuário pelo ID
+      tags: [users]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Usuário encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Usuário não encontrado
+
+  /rides:
+    get:
+      summary: Lista todas as corridas
+      tags: [rides]
+      responses:
+        '200':
+          description: Lista de corridas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ride'
+    post:
+      summary: Solicita uma nova corrida
+      tags: [rides]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RideCreate'
+      responses:
+        '201':
+          description: Corrida criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ride'
+        '400':
+          description: Dados inválidos
+
+  /rides/{id}:
+    patch:
+      summary: Atualiza status de uma corrida (aceitar, iniciar, concluir, cancelar)
+      tags: [rides]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RideUpdate'
+      responses:
+        '200':
+          description: Corrida atualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ride'
+
+  /drivers:
+    get:
+      summary: Lista motoristas
+      tags: [drivers]
+      responses:
+        '200':
+          description: Lista de motoristas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DriverProfile'
+
+  /drivers/{id}/toggle-online:
+    patch:
+      summary: Alterna status online/offline do motorista
+      tags: [drivers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                isOnline:
+                  type: boolean
+      responses:
+        '200':
+          description: Status atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverProfile'
+
+  /payments:
+    get:
+      summary: Lista pagamentos
+      tags: [payments]
+      responses:
+        '200':
+          description: Lista de pagamentos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payment'
+    post:
+      summary: Registra um pagamento
+      tags: [payments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentCreate'
+      responses:
+        '201':
+          description: Pagamento registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          description: Dados inválidos
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "c1a2b3c4"
+        email:
+          type: string
+          format: email
+          example: "joao@email.com"
+        name:
+          type: string
+          example: "João da Silva"
+        phone:
+          type: string
+          example: "+55 11 99999-9999"
+        role:
+          type: string
+          enum: [PASSENGER, DRIVER, ADMIN]
+          example: PASSENGER
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, email, name, role]
+
+    UserCreate:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        name:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [PASSENGER, DRIVER, ADMIN]
+          default: PASSENGER
+      required: [email, password, name]
+
+    DriverProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+        license:
+          type: string
+          example: "ABC-12345"
+        isOnline:
+          type: boolean
+          default: false
+        rating:
+          type: number
+          default: 0
+        vehicleId:
+          type: string
+      required: [id, userId, user, license]
+
+    Vehicle:
+      type: object
+      properties:
+        id:
+          type: string
+        plate:
+          type: string
+          example: "ABC-1234"
+        model:
+          type: string
+          example: "Fiat Cronos"
+        color:
+          type: string
+          example: "Prata"
+        year:
+          type: integer
+          example: 2022
+        driverId:
+          type: string
+      required: [id, plate, model, color, year, driverId]
+
+    Ride:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [REQUESTED, ACCEPTED, ARRIVED, STARTED, COMPLETED, CANCELLED]
+        origin:
+          type: string
+        destination:
+          type: string
+        originLat:
+          type: number
+        originLng:
+          type: number
+        destLat:
+          type: number
+        destLng:
+          type: number
+        distanceKm:
+          type: number
+        price:
+          type: number
+        passengerId:
+          type: string
+        driverId:
+          type: string
+        passenger:
+          $ref: '#/components/schemas/User'
+        driver:
+          $ref: '#/components/schemas/User'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, status, origin, destination, originLat, originLng, destLat, destLng, passengerId]
+
+    RideCreate:
+      type: object
+      properties:
+        origin:
+          type: string
+        destination:
+          type: string
+        originLat:
+          type: number
+        originLng:
+          type: number
+        destLat:
+          type: number
+        destLng:
+          type: number
+        passengerId:
+          type: string
+      required: [origin, destination, passengerId]
+
+    RideUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [REQUESTED, ACCEPTED, ARRIVED, STARTED, COMPLETED, CANCELLED]
+        driverId:
+          type: string
+        price:
+          type: number
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+        rideId:
+          type: string
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [PENDING, COMPLETED, FAILED, REFUNDED]
+        method:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, rideId, amount, status, method]
+
+    PaymentCreate:
+      type: object
+      properties:
+        rideId:
+          type: string
+        amount:
+          type: number
+        method:
+          type: string
+      required: [rideId, amount, method]
+
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        provider:
+          type: string
+          example: google
+        providerAccountId:
+          type: string
+          example: "1234567890"
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresAt:
+          type: integer
+      required: [id, userId, provider, providerAccountId]
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Usuário não encontrado"
+      required: [error]
