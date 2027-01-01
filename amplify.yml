@@ -3,10 +3,10 @@ frontend:
   phases:
     preBuild:
       commands:
-        - cd frontend && npm ci
+        - npm ci --prefix frontend
     build:
       commands:
-        - cd frontend && npm run build
+        - npm run build --prefix frontend
   artifacts:
     baseDirectory: frontend/dist
     files:
@@ -14,5 +14,8 @@ frontend:
   cache:
     paths:
       - frontend/node_modules/**/*
-  # O backend (API) pode ser provisionado separadamente (Ex: EC2, ECS, Lambda)
+  # Variáveis de ambiente necessárias no console do AWS Amplify:
+  # VITE_API_URL = URL do backend (Ex: https://api.ubber.com/api)
+  #
+  # O backend (API) deve ser provisionado separadamente (Ex: ECS/Fargate, EC2 ou Lambda)
   # e consumido pelo frontend através da variável VITE_API_URL.
