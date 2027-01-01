@@ -1,0 +1,42 @@
+name: Migrations
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/prisma/**'
+      - 'backend/package.json'
+      - 'package-lock.json'
+      - '.github/workflows/migrate.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate-ubber
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: prisma migrate deploy
+    runs-on: ubuntu-latest
+    env:
+      # Migrations usam a conexão direta (sem pooler).
+      DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.SUBMODULES_TOKEN || github.token }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Validar segredo
+        run: test -n "$DATABASE_URL" || (echo "DATABASE_URL_UNPOOLED não configurado" && exit 1)
+
+      - run: npm ci
+      - run: npm run prisma:generate --workspace=backend
+      - run: npm run prisma:migrate:deploy --workspace=backend

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npx prisma generate && npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
+  "functions": {
+    "api/index.js": {
+      "memory": 1024,
+      "maxDuration": 60,
+      "includeFiles": "{dist/**,prisma/**,.env**}"
+    }
+  },
+  "env": {
+    "DATABASE_URL": "@ubber-db-url",
+    "JWT_SECRET": "@ubber-jwt-secret",
+    "GOOGLE_CLIENT_ID": "@ubber-google-client-id",
+    "GOOGLE_CLIENT_SECRET": "@ubber-google-client-secret",
+    "GOOGLE_REDIRECT_URI": "@ubber-google-redirect-uri",
+    "PORT": "3000"
+  }
+}

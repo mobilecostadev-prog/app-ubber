@@ -173,7 +173,7 @@ async function main() {
       rideId: ride1.id,
       userId: passenger1.id,
       amount: 35.50,
-      status: 'PAID',
+      status: 'COMPLETED',
       method: 'credit_card',
     },
   });
@@ -182,7 +182,7 @@ async function main() {
       rideId: ride2.id,
       userId: passenger2.id,
       amount: 48.20,
-      status: 'PAID',
+      status: 'COMPLETED',
       method: 'pix',
     },
   });

@@ -17,14 +17,9 @@ backend:
     paths:
       - backend/node_modules/**/*
   # Variáveis de ambiente necessárias no console do AWS Amplify (backend):
-  # DATABASE_URL      - String de conexão do PostgreSQL (Ex: RDS ou Aurora Serverless) - OBRIGATÓRIA para rodar as migrations
+  # DATABASE_URL      - String de conexão do PostgreSQL (OBRIGATÓRIA para rodar as migrations)
   # JWT_SECRET        - Chave secreta para JWT
   # GOOGLE_CLIENT_ID  - ID do cliente OAuth 2.0 do Google
   # GOOGLE_CLIENT_SECRET - Secret do cliente OAuth 2.0 do Google
-  # GOOGLE_REDIRECT_URI - URI de redirecionamento (Ex: https://api.ubber.com/api/auth/google/callback)
-  # PORT              - Porta do servidor (padrão: 3000)
-  # JWT_SECRET        - Chave secreta para JWT
-  # GOOGLE_CLIENT_ID  - ID do cliente OAuth 2.0 do Google
-  # GOOGLE_CLIENT_SECRET - Secret do cliente OAuth 2.0 do Google
-  # GOOGLE_REDIRECT_URI - URI de redirecionamento (Ex: https://api.ubber.com/api/auth/google/callback)
+  # GOOGLE_REDIRECT_URI - URI de redirecionamento
   # PORT              - Porta do servidor (padrão: 3000)

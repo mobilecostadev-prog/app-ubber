@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../services/api';
+import { apiRequest } from '../services/api';
 import { Badge } from '../shared/Badge';
 import { Loading } from '../shared/Loading';
 
@@ -40,18 +40,23 @@ const statusLabel = (status: string) => {
 export default function RideTable() {
   const [rides, setRides] = useState<RideRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const { token } = useAuth();
+  const { token, logout } = useAuth();
 
   useEffect(() => {
-    api.get<RideRow[]>('/rides', { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => setRides(res.data))
-      .catch(() => setRides([]))
+    apiRequest<any>('/rides', { method: 'GET', token })
+      .then((res: any) => setRides(res?.data || []))
+      .catch((err: any) => {
+        if (err.response?.status === 401 || err.response?.status === 403) {
+          logout();
+        }
+        setRides([]);
+      })
       .finally(() => setLoading(false));
-  }, [token]);
+  }, [token, logout]);
 
   const updateStatus = async (id: string, newStatus: string) => {
     try {
-      await api.post(`/rides/${id}/status`, { status: newStatus }, { headers: { Authorization: `Bearer ${token}` } });
+      await apiRequest(`/rides/${id}/status`, { method: 'PATCH', token, body: { status: newStatus } });
       setRides(rides.map((r) => r.id === id ? { ...r, status: newStatus } : r));
     } catch {
       alert('Não foi possível atualizar o status da corrida');

@@ -3,10 +3,11 @@ backend:
   phases:
     preBuild:
       commands:
-        - cd backend && npm install
+        - cd backend && npm ci
     build:
       commands:
         - cd backend && npx prisma generate
+        - cd backend && npx prisma migrate deploy
         - cd backend && npm run build
   artifacts:
     baseDirectory: backend/dist
@@ -16,11 +17,13 @@ backend:
     paths:
       - backend/node_modules/**/*
   # Variáveis de ambiente necessárias no console do AWS Amplify (backend):
-  # DATABASE_URL      - String de conexão do PostgreSQL (Ex: RDS ou Aurora Serverless)
+  # DATABASE_URL      - String de conexão do PostgreSQL (RDS/Aurora/Neon)
   # JWT_SECRET        - Chave secreta para JWT
   # GOOGLE_CLIENT_ID  - ID do cliente OAuth 2.0 do Google
   # GOOGLE_CLIENT_SECRET - Secret do cliente OAuth 2.0 do Google
   # GOOGLE_REDIRECT_URI - URI de redirecionamento (Ex: https://api.ubber.com/api/auth/google/callback)
+  # PORT              - Porta do servidor (padrão: 3000)
+  # JWT_EXPIRES_IN    - Expiração do token JWT (padrão: 7d)
 
 # Nota: cada frontend (passenger, driver, admin) tem seu próprio amplify.yml
 # na respectiva pasta com baseDirectory: dist. Crie 3 aplicações no console do

@@ -1,93 +1,83 @@
-import axios from 'axios';
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  '/api';
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+type QueryValue = string | number | boolean | null | undefined;
 
-export const api = axios.create({
-  baseURL: API_BASE,
-  headers: { 'Content-Type': 'application/json' },
-});
+type RequestOptions = Omit<RequestInit, 'body'> & {
+  token?: string | null | undefined;
+  body?: unknown;
+  query?: Record<string, QueryValue>;
+};
 
-export interface User {
-  id: string;
-  email: string;
-  name: string;
-  phone?: string;
-  role: 'PASSENGER' | 'DRIVER' | 'ADMIN';
-  createdAt: string;
+function buildUrl(path: string, query?: Record<string, QueryValue>): string {
+  const url = new URL(path, API_BASE_URL);
+
+  if (query) {
+    for (const [key, value] of Object.entries(query)) {
+      if (value === undefined || value === null || value === '') {
+        continue;
+      }
+      url.searchParams.set(key, String(value));
+    }
+  }
+
+  return url.toString();
 }
 
-export interface DriverProfile {
-  id: string;
-  userId: string;
-  user: User;
-  license: string;
-  isOnline: boolean;
-  rating: number;
-  vehicleId?: string;
+async function parseJsonSafe(response: Response): Promise<unknown> {
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.includes('application/json')) {
+    return undefined;
+  }
+
+  try {
+    return await response.json();
+  } catch {
+    return undefined;
+  }
 }
 
-export interface Ride {
-  id: string;
-  status: string;
-  origin: string;
-  destination: string;
-  price?: number;
-  passenger: User;
-  driver?: User | null;
-  createdAt: string;
+function isJsonBody(body: unknown): boolean {
+  if (body === undefined || body === null) {
+    return false;
+  }
+  return !(body instanceof FormData);
 }
 
-export interface Payment {
-  id: string;
-  rideId: string;
-  amount: number;
-  status: string;
-  method: string;
-  createdAt: string;
-  ride?: Ride;
-}
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const headers = new Headers(options.headers);
 
-export interface AuthCredentials {
-  email: string;
-  password: string;
-}
+  if (options.token) {
+    headers.set('Authorization', `Bearer ${options.token}`);
+  }
 
-export interface AuthResponse {
-  token: string;
-  user: User;
-}
+  if (isJsonBody(options.body) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
 
-export async function login(credentials: AuthCredentials): Promise<AuthResponse> {
-  const { data } = await api.post<AuthResponse>('/auth/login', credentials);
-  return data;
-}
+  const response = await fetch(buildUrl(path, options.query), {
+    ...options,
+    headers,
+    cache: 'no-store',
+    body: isJsonBody(options.body) ? JSON.stringify(options.body) : (options.body as BodyInit | null | undefined),
+  });
 
-export async function listUsers(): Promise<User[]> {
-  const { data } = await api.get<User[]>('/users');
-  return data;
-}
+  const data = await parseJsonSafe(response);
 
-export async function listDrivers(): Promise<DriverProfile[]> {
-  const { data } = await api.get<DriverProfile[]>('/drivers');
-  return data;
-}
+  if (!response.ok) {
+    const errorData =
+      typeof data === 'object' && data !== null ? data : { message: `Request failed with status ${response.status}` };
 
-export async function listRides(): Promise<Ride[]> {
-  const { data } = await api.get<Ride[]>('/rides');
-  return data;
-}
+    throw {
+      response: {
+        status: response.status,
+        data: errorData,
+      },
+      ...(typeof errorData === 'object' && errorData !== null ? errorData : {}),
+    };
+  }
 
-export async function listPayments(): Promise<Payment[]> {
-  const { data } = await api.get<Payment[]>('/payments');
-  return data;
-}
-
-export async function toggleDriverOnline(driverId: string, isOnline: boolean): Promise<DriverProfile> {
-  const { data } = await api.patch<DriverProfile>(`/drivers/${driverId}/toggle-online`, { isOnline });
-  return data;
-}
-
-export async function updateRideStatus(rideId: string, status: string, driverId?: string, price?: number): Promise<Ride> {
-  const { data } = await api.patch<Ride>(`/rides/${rideId}`, { status, driverId, price });
-  return data;
+  return (data as T) ?? (undefined as T);
 }
