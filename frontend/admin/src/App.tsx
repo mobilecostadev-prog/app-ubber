@@ -6,6 +6,11 @@ import UserTable from './components/UserTable';
 import DriverTable from './components/DriverTable';
 import RideTable from './components/RideTable';
 import PaymentTable from './components/PaymentTable';
+import Welcome from './pages/Welcome';
+import FindRide from './pages/FindRide';
+import ConfirmRide from './pages/ConfirmRide';
+import BookRide from './pages/BookRide';
+import Profile from './pages/Profile';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
@@ -33,6 +38,11 @@ function AppContent() {
         <Route path="motoristas" element={<DriverTable />} />
         <Route path="corridas" element={<RideTable />} />
         <Route path="pagamentos" element={<PaymentTable />} />
+        <Route path="welcome" element={<Welcome />} />
+        <Route path="find-ride" element={<FindRide />} />
+        <Route path="confirm-ride" element={<ConfirmRide />} />
+        <Route path="book-ride" element={<BookRide />} />
+        <Route path="profile" element={<Profile />} />
       </Route>
     </Routes>
   );

@@ -1,14 +1,47 @@
-export function Input({ label, type = 'text', value, onChange, required }: { label: string; type?: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; required?: boolean }) {
+import React from 'react';
+
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+  icon?: React.ReactNode;
+  secureTextEntry?: boolean;
+  containerClassName?: string;
+  inputClassName?: string;
+  editable?: boolean;
+}
+
+export function Input({
+  label,
+  error,
+  icon,
+  secureTextEntry = false,
+  containerClassName,
+  inputClassName,
+  editable = true,
+  className,
+  ...props
+}: InputProps) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <label style={{ fontSize: 14, fontWeight: '600', color: '#111827' }}>{label}</label>
-      <input
-        type={type}
-        value={value}
-        onChange={onChange}
-        required={required}
-        style={{ padding: '10px 12px', border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 14, outline: 'none' }}
-      />
+    <div className={`my-2 w-full ${containerClassName || ''}`}>
+      {label && (
+        <label className="text-lg font-medium mb-3 block text-gray-900">
+          {label}
+        </label>
+      )}
+      <div className="flex flex-row items-center relative bg-neutral-100 rounded-full border border-neutral-100 focus-within:border-primary-500/60">
+        {icon && (
+          <span className="ml-4">
+            {icon}
+          </span>
+        )}
+        <input
+          type={secureTextEntry ? 'password' : (props.type as string)}
+          className={`rounded-full p-4 font-medium text-[15px] flex-1 text-left bg-transparent ${!editable ? 'text-gray-500' : ''} ${inputClassName || ''} ${className || ''}`}
+          {...props}
+          readOnly={!editable}
+        />
+      </div>
+      {error && <span className="text-sm text-red-500 mt-1">{error}</span>}
     </div>
   );
 }

@@ -14,5 +14,9 @@
     "build:driver": "cd frontend/driver && npm run build",
     "build:admin": "cd frontend/admin && npm run build",
     "build:all": "npm run build"
+  },
+  "devDependencies": {
+    "@aws-amplify/backend-cli": "^1.10.1",
+    "@aws-amplify/cli": "^14.7.0"
   }
 }
