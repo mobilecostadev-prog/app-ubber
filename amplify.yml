@@ -1,21 +1,55 @@
 version: 1
-frontend:
+backend:
   phases:
     preBuild:
       commands:
-        - npm ci --prefix frontend
+        - cd backend && npm ci
     build:
       commands:
-        - npm run build --prefix frontend
+        - cd backend && npx prisma generate
+        - cd backend && npm run build
   artifacts:
-    baseDirectory: frontend/dist
+    baseDirectory: backend/dist
     files:
       - '**/*'
   cache:
     paths:
-      - frontend/node_modules/**/*
-  # Variáveis de ambiente necessárias no console do AWS Amplify:
-  # VITE_API_URL = URL do backend (Ex: https://api.ubber.com/api)
+      - backend/node_modules/**/*
+  # Variáveis de ambiente necessárias no console do AWS Amplify (backend):
+  # DATABASE_URL      - String de conexão do PostgreSQL (Ex: RDS ou Aurora Serverless)
+  # JWT_SECRET        - Chave secreta para JWT
+  # GOOGLE_CLIENT_ID  - ID do cliente OAuth 2.0 do Google
+  # GOOGLE_CLIENT_SECRET - Secret do cliente OAuth 2.0 do Google
+  # GOOGLE_REDIRECT_URI - URI de redirecionamento (Ex: https://api.ubber.com/api/auth/google/callback)
+  # PORT              - Porta do servidor (padrão: 3000)
+
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci --prefix frontend/passenger
+        - npm ci --prefix frontend/driver
+        - npm ci --prefix frontend/admin
+    build:
+      commands:
+        - npm run build --prefix frontend/passenger
+        - npm run build --prefix frontend/driver
+        - npm run build --prefix frontend/admin
+  artifacts:
+    baseDirectory: frontend/passenger/dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - frontend/passenger/node_modules/**/*
+      - frontend/driver/node_modules/**/*
+      - frontend/admin/node_modules/**/*
+  # Para obter 3 URLs distintas no AWS Amplify (passenger, driver, admin),
+  # crie 3 aplicações no console do Amplify, cada uma conectada a este repositório:
   #
-  # O backend (API) deve ser provisionado separadamente (Ex: ECS/Fargate, EC2 ou Lambda)
-  # e consumido pelo frontend através da variável VITE_API_URL.
+  # 1. Aplicação "ubber-passenger": baseDirectory = frontend/passenger/dist
+  # 2. Aplicação "ubber-driver":     baseDirectory = frontend/driver/dist
+  # 3. Aplicação "ubber-admin":      baseDirectory = frontend/admin/dist
+  #
+  # Cada aplicação precisa da variável de ambiente VITE_API_URL apontando
+  # para o backend provisionado separadamente (Ex: ECS/Fargate, EC2 ou Lambda).

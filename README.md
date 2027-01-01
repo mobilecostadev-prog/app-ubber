@@ -14,16 +14,24 @@ Aplicativo Uber com três aplicativos: **Passageiro**, **Motorista** e **Adminis
 
 ```
 app-ubber/
-├── amplify.yml                # Build/deploy na AWS Amplify (frontend web)
+├── amplify.yml                # Build/deploy na AWS Amplify (3 frontends)
 ├── backend/                   # API REST (Node + TS + Express + Prisma)
 │   ├── openapi.yaml           # Documentação da API (OpenAPI 3.0)
 │   ├── prisma/schema.prisma   # Modelagem de dados
 │   └── src/                   # Código da API (inclui rotas de auth com Google)
-├── frontend/                  # App Web React (Vite)
-│   ├── src/
-│   │   ├── pages/             # Passageiro, Motorista, Administrador
-│   │   └── services/          # Cliente de API
-│   └── ...
+├── frontend/                  # Apps Web React (Vite) — 3 aplicações separadas
+│   ├── passenger/             # Frontend Passageiro (URL própria no Amplify)
+│   ├── driver/                # Frontend Motorista (URL própria no Amplify)
+│   ├── admin/                 # Frontend Administrador (URL própria no Amplify)
+│   └── shared/                # Componentes compartilhados entre os 3 apps
+│       ├── src/
+│       │   ├── Button.tsx
+│       │   ├── Input.tsx
+│       │   ├── Card.tsx
+│       │   ├── Badge.tsx
+│       │   ├── Loading.tsx
+│       │   └── index.ts
+│       └── package.json
 ├── apps/
 │   ├── passenger/             # Expo — app mobile Passageiro
 │   ├── driver/                # Expo — app mobile Motorista
