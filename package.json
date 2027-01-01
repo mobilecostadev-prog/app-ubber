@@ -8,10 +8,11 @@
   },
   "scripts": {
     "postinstall": "npm install --prefix frontend/passenger && npm install --prefix frontend/driver && npm install --prefix frontend/admin && npm install --prefix backend",
+    "build": "npm run build:backend && npm run build:passenger && npm run build:driver && npm run build:admin",
     "build:backend": "cd backend && npm run amplify:build",
     "build:passenger": "cd frontend/passenger && npm run build",
     "build:driver": "cd frontend/driver && npm run build",
     "build:admin": "cd frontend/admin && npm run build",
-    "build:all": "npm run build:backend && npm run build:passenger && npm run build:driver && npm run build:admin"
+    "build:all": "npm run build"
   }
 }

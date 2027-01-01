@@ -30,20 +30,21 @@ enum PaymentStatus {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  password  String
-  name      String
-  phone     String?
-  role      Role     @default(PASSENGER)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String   @id @default(cuid())
+  email         String   @unique
+  password      String
+  name          String
+  phone         String?
+  role          Role     @default(PASSENGER)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   ridesAsPassenger Ride[] @relation("PassengerRides")
   ridesAsDriver    Ride[] @relation("DriverRides")
   reviews          Review[]
   payments         Payment[]
   accounts         Account[]
+  driverProfile    DriverProfile?
 }
 
 model DriverProfile {
@@ -54,7 +55,7 @@ model DriverProfile {
   isOnline  Boolean  @default(false)
   rating    Float    @default(0)
   vehicleId String?
-  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id])
+  vehicle   Vehicle? @relation
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -107,6 +108,8 @@ model Payment {
   id        String        @id @default(cuid())
   rideId    String        @unique
   ride      Ride          @relation(fields: [rideId], references: [id])
+  userId    String
+  user      User          @relation(fields: [userId], references: [id])
   amount    Float
   status    PaymentStatus @default(PENDING)
   method    String

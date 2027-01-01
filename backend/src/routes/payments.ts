@@ -15,13 +15,13 @@ router.get('/', async (_req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const { rideId, amount, method } = req.body;
-  if (!rideId || !amount || !method) {
-    res.status(400).json({ error: 'rideId, amount e method são obrigatórios' });
+  const { rideId, amount, method, userId } = req.body;
+  if (!rideId || !amount || !method || !userId) {
+    res.status(400).json({ error: 'rideId, amount, method e userId são obrigatórios' });
     return;
   }
   const payment = await prisma.payment.create({
-    data: { rideId, amount: Number(amount), method },
+    data: { rideId, userId, amount: Number(amount), method },
     include: { ride: true },
   });
   res.status(201).json(payment);

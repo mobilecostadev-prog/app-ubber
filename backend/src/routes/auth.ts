@@ -1,6 +1,19 @@
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 
+interface GoogleTokenResponse {
+  access_token: string;
+  refresh_token?: string;
+  expires_in?: number;
+}
+
+interface GoogleUserInfo {
+  id: string;
+  email: string;
+  name: string;
+  picture?: string;
+}
+
 const router = Router();
 const prisma = new PrismaClient();
 
@@ -73,9 +86,9 @@ router.get('/google/callback', async (req, res) => {
       return;
     }
 
-    const tokens = await tokenRes.json();
-    const accessToken = tokens.access_token as string;
-    const refreshToken = tokens.refresh_token as string | undefined;
+    const tokens = (await tokenRes.json()) as GoogleTokenResponse;
+    const accessToken = tokens.access_token;
+    const refreshToken = tokens.refresh_token;
     const expiresIn = Number(tokens.expires_in);
     const expiresAt = expiresIn ? Math.floor(Date.now() / 1000) + expiresIn : undefined;
 
@@ -89,11 +102,11 @@ router.get('/google/callback', async (req, res) => {
       return;
     }
 
-    const profile = await profileRes.json();
-    const googleId = profile.id as string;
-    const email = profile.email as string;
-    const name = profile.name as string;
-    const picture = profile.picture as string | undefined;
+    const profile = (await profileRes.json()) as GoogleUserInfo;
+    const googleId = profile.id;
+    const email = profile.email;
+    const name = profile.name;
+    const picture = profile.picture;
 
     if (!email) {
       res.status(400).json({ error: 'O Google não retornou um e-mail para a conta' });

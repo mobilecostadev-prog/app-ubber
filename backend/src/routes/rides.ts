@@ -1,5 +1,14 @@
 import { Router } from 'express';
-import { PrismaClient, RideStatus } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
+
+enum RideStatus {
+  REQUESTED = 'REQUESTED',
+  ACCEPTED = 'ACCEPTED',
+  ARRIVED = 'ARRIVED',
+  STARTED = 'STARTED',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+}
 
 const router = Router();
 const prisma = new PrismaClient();
