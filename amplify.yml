@@ -3,11 +3,11 @@ backend:
   phases:
     preBuild:
       commands:
-        - npm install
+        - cd backend && npm install
     build:
       commands:
-        - npx prisma generate --prefix backend
-        - npm run build --prefix backend
+        - cd backend && npx prisma generate
+        - cd backend && npm run build
   artifacts:
     baseDirectory: backend/dist
     files:
@@ -26,14 +26,14 @@ frontend:
   phases:
     preBuild:
       commands:
-        - npm install --prefix frontend/passenger
-        - npm install --prefix frontend/driver
-        - npm install --prefix frontend/admin
+        - cd frontend/passenger && npm install
+        - cd frontend/driver && npm install
+        - cd frontend/admin && npm install
     build:
       commands:
-        - npm run build --prefix frontend/passenger
-        - npm run build --prefix frontend/driver
-        - npm run build --prefix frontend/admin
+        - cd frontend/passenger && npm run build
+        - cd frontend/driver && npm run build
+        - cd frontend/admin && npm run build
   artifacts:
     baseDirectory: frontend/passenger/dist
     files:

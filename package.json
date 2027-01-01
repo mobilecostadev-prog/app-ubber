@@ -3,20 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "Monorepo Ubber - Passageiro, Motorista e Administrador",
-  "workspaces": [
-    "frontend/passenger",
-    "frontend/driver",
-    "frontend/admin",
-    "frontend/shared",
-    "backend"
-  ],
   "scripts": {
-    "install:all": "npm install",
-    "build:passenger": "npm run build --workspace=frontend/passenger",
-    "build:driver": "npm run build --workspace=frontend/driver",
-    "build:admin": "npm run build --workspace=frontend/admin",
-    "build:backend": "npm run build --workspace=backend",
-    "build:all": "npm run build:passenger && npm run build:driver && npm run build:admin && npm run build:backend",
-    "prisma:generate": "npm run prisma:generate --workspace=backend"
+    "postinstall": "npm install --prefix frontend/passenger && npm install --prefix frontend/driver && npm install --prefix frontend/admin && npm install --prefix backend"
   }
 }
