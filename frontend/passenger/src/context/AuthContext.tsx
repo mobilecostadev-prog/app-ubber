@@ -9,6 +9,14 @@ import {
 } from 'react';
 import type { UserDTO } from '../shared/types';
 import { apiRequest } from '../services/api';
+import { fetchAuthSession } from '@aws-amplify/core';
+import {
+  signIn,
+  signOut,
+  getCurrentUser,
+  fetchUserAttributes,
+  type AuthUser,
+} from 'aws-amplify/auth';
 
 const ACCESS_TOKEN_STORAGE_KEY = 'ubber_passenger_token';
 const USER_STORAGE_KEY = 'ubber_passenger_user';
@@ -25,19 +33,32 @@ interface AuthContextType {
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-function requireToken(candidateToken: string | null): string {
-  if (!candidateToken) {
-    throw { errors: ['USER_UNAUTHORIZED'] };
-  }
-  return candidateToken;
-}
-
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
     throw new Error('useAuth deve ser usado dentro de um AuthProvider');
   }
   return context;
+}
+
+function mapAuthUserToUserDTO(user: AuthUser, attributes: Record<string, string>): UserDTO {
+  return {
+    id: user.userId,
+    email: attributes.email ?? '',
+    name: attributes.name || attributes.given_name || user.username,
+    role: (attributes['custom:role'] || attributes.role || 'PASSENGER') as UserDTO['role'],
+  };
+}
+
+function unauthorizedError() {
+  return { errors: ['USER_UNAUTHORIZED'] };
+}
+
+function requireToken(candidateToken: string | null): string {
+  if (!candidateToken) {
+    throw unauthorizedError();
+  }
+  return candidateToken;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -59,14 +80,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     const activeToken = requireToken(token);
-    const me = await apiRequest<UserDTO>(`/auth/me`, {
-      method: 'GET',
-      token: activeToken,
-    });
-    setUser(me);
-    setIsAuthenticated(true);
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(me));
+    try {
+      const cognitoUser = await getCurrentUser();
+      const attributes = await fetchUserAttributes();
+      const attrMap: Record<string, string> = {};
+      for (const [key, value] of Object.entries(attributes)) {
+        if (value !== undefined) {
+          attrMap[key] = value;
+        }
+      }
+      const nextUser = mapAuthUserToUserDTO(cognitoUser, attrMap);
+      setUser(nextUser);
+      setIsAuthenticated(true);
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(nextUser));
+      }
+      try {
+        const me = await apiRequest<UserDTO>(`/auth/me`, {
+          method: 'GET',
+          token: activeToken,
+        });
+        setUser(me);
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(me));
+        }
+      } catch {
+        // Ignora falha do /auth/me: o token do Cognito já é suficiente.
+      }
+    } catch {
+      // Se não há usuário no Cognito, mantém o estado atual.
     }
   }, [requireToken, token]);
 
@@ -121,26 +163,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsLoading(true);
 
       try {
-        const response = await apiRequest<{ token: string; user: UserDTO }>(
-          '/auth/login',
-          {
-            method: 'POST',
-            body: { email, password },
-          },
-        );
+        await signIn({ username: email, password });
 
-        const nextToken = response.token;
+        const session = await fetchAuthSession();
+        const nextToken = session.tokens?.accessToken?.toString();
+
+        if (!nextToken) {
+          throw unauthorizedError();
+        }
 
         if (typeof window !== 'undefined') {
           window.localStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, nextToken);
         }
 
         setToken(nextToken);
-        setUser(response.user);
         setIsAuthenticated(true);
 
-        if (typeof window !== 'undefined') {
-          window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(response.user));
+        try {
+          const cognitoUser = await getCurrentUser();
+          const attributes = await fetchUserAttributes();
+          const attrMap: Record<string, string> = {};
+          for (const [key, value] of Object.entries(attributes)) {
+            if (value !== undefined) {
+              attrMap[key] = value;
+            }
+          }
+          const nextUser = mapAuthUserToUserDTO(cognitoUser, attrMap);
+          setUser(nextUser);
+          if (typeof window !== 'undefined') {
+            window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(nextUser));
+          }
+        } catch {
+          // Não bloqueia o login se não conseguir ler atributos do Cognito
         }
       } catch (error: any) {
         clearAuthState();
@@ -153,6 +207,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(() => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
+    signOut();
     clearAuthState();
   }, [clearAuthState]);
 
