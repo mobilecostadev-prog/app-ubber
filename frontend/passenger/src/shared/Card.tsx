@@ -1,11 +1,29 @@
-export function Card({ children, padding = 'md' }: { children: React.ReactNode; padding?: 'sm' | 'md' | 'lg' }) {
-  const paddings: Record<string, string> = {
-    sm: '16px',
-    md: '24px',
-    lg: '32px',
-  };
+import React from 'react';
+
+interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  children: React.ReactNode;
+  padding?: 'none' | 'sm' | 'md' | 'lg';
+  className?: string;
+}
+
+const paddingStyles: Record<string, string> = {
+  none: '',
+  sm: 'p-3',
+  md: 'p-6',
+  lg: 'p-8',
+};
+
+export function Card({
+  children,
+  padding = 'md',
+  className,
+  ...props
+}: CardProps) {
   return (
-    <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: paddings[padding] }}>
+    <div
+      className={`bg-white rounded-xl shadow-sm border border-gray-200 ${paddingStyles[padding]} ${className || ''}`}
+      {...props}
+    >
       {children}
     </div>
   );

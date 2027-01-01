@@ -183,4 +183,25 @@ Confira `backend/prisma/schema.prisma` para as entidades: `User` (passageiro/mot
 
 ---
 
+## Referências de Interface e Funcionalidade
+
+Os padrões de UI/UX e funcionalidade dos apps mobile (Passageiro, Motorista, Administrador) foram inspirados e adaptados dos seguintes projetos de referência open-source:
+
+| Projeto | Descrição | URL |
+|---------|-----------|-----|
+| **hypergalois/UberClone** | App Uber completo em React Native/Expo com Expo Router, NativeWind (Tailwind), autenticação Clerk, mapas, seleção de motorista, pagamento Stripe e histórico de corridas. | https://github.com/hypergalois/UberClone |
+| **adrianhajdin/uber** | App Uber em React Native/Expo com Expo Router, NativeWind, autenticação Clerk, Stripe, Google Places Autocomplete, mapas com `react-native-maps`, Zustand para gerenciamento de estado e telas de onboarding, login, cadastro, confirmação e reserva de corrida. | https://github.com/adrianhajdin/uber |
+
+Principais padrões aplicados a partir dessas referências:
+
+- **Onboarding (Welcome):** carousel de 3 slides com fontes PlusJakartaSans, imagens de carros e botão "Get Started"/"Skip".
+- **Tela de Login/Cadastro:** formulário com InputField (ícone, label, secureTextEntry), botão principal estilizado, opção "Or" com login social (Google OAuth) e links para cadastro/login alternativo.
+- **Home do passageiro:** boas-vindas personalizada, busca de destino com Google Places Autocomplete, mapa de localização atual, lista de corridas recentes com `RideCard`.
+- **Fluxo de corrida:** `FindRide` (origem/destino) → `ConfirmRide` (seleção de motorista via `DriverCard` em bottom sheet) → `BookRide` (informações da corrida, preço, tempo, pagamento com Stripe) → confirmação de sucesso.
+- **Componentes:** `CustomButton` com variantes (primary, secondary, danger, outline, success), `InputField` com ícone e label, `DriverCard` com foto, nome, avaliação, preço e tempo, `RideCard` com mapa estático, origem/destino, motorista e status de pagamento.
+- **Gerenciamento de estado:** Zustand (`useLocationStore` para localização do usuário/destino, `useDriverStore` para motoristas e seleção).
+- **Requisições de API:** `fetchAPI` + `useFetch` hook para consumo dos endpoints REST do backend.
+- **Mapas:** `react-native-maps` com marcadores de motoristas, destino, polylines de rota e cálculo de tempos/preços via Google Directions API.
+- **Pagamentos:** Stripe Payment Sheet via `@stripe/stripe-react-native`, criação de PaymentIntent e ephemeral key no backend.
+
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
