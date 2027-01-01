@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Button } from '../../../shared/src/Button';
-import { Input } from '../../../shared/src/Input';
-import { Card } from '../../../shared/src/Card';
+import { Button } from '../shared/Button';
+import { Input } from '../shared/Input';
+import { Card } from '../shared/Card';
 
 export default function Login() {
   const { login } = useAuth();

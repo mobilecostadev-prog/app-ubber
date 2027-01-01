@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
-import { Badge } from '../../../shared/src/Badge';
-import { Button } from '../../../shared/src/Button';
-import { Loading } from '../../../shared/src/Loading';
+import { Badge } from '../shared/Badge';
+import { Button } from '../shared/Button';
+import { Loading } from '../shared/Loading';
 
 interface UserRow {
   id: string;

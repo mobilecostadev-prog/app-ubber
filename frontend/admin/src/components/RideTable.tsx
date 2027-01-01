@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
-import { Badge } from '../../../shared/src/Badge';
-import { Loading } from '../../../shared/src/Loading';
+import { Badge } from '../shared/Badge';
+import { Loading } from '../shared/Loading';
 
 interface RideRow {
   id: string;

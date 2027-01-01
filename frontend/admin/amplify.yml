@@ -4,7 +4,6 @@ frontend:
     preBuild:
       commands:
         - npm ci
-        - cd ../shared && npm ci
     build:
       commands:
         - npm run build
@@ -15,6 +14,5 @@ frontend:
   cache:
     paths:
       - node_modules/**/*
-      - ../shared/node_modules/**/*
   # Variáveis de ambiente no console do Amplify:
   # VITE_API_URL = URL do backend (Ex: https://api.ubber.com/api)
