@@ -3,11 +3,11 @@ backend:
   phases:
     preBuild:
       commands:
-        - cd backend && npm ci
+        - npm install
     build:
       commands:
-        - cd backend && npx prisma generate
-        - cd backend && npm run build
+        - npx prisma generate --prefix backend
+        - npm run build --prefix backend
   artifacts:
     baseDirectory: backend/dist
     files:
@@ -21,15 +21,14 @@ backend:
   # GOOGLE_CLIENT_ID  - ID do cliente OAuth 2.0 do Google
   # GOOGLE_CLIENT_SECRET - Secret do cliente OAuth 2.0 do Google
   # GOOGLE_REDIRECT_URI - URI de redirecionamento (Ex: https://api.ubber.com/api/auth/google/callback)
-  # PORT              - Porta do servidor (padrão: 3000)
 
 frontend:
   phases:
     preBuild:
       commands:
-        - npm ci --prefix frontend/passenger
-        - npm ci --prefix frontend/driver
-        - npm ci --prefix frontend/admin
+        - npm install --prefix frontend/passenger
+        - npm install --prefix frontend/driver
+        - npm install --prefix frontend/admin
     build:
       commands:
         - npm run build --prefix frontend/passenger
