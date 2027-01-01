@@ -1,33 +1,22 @@
+# AWS Amplify Gen 2 - build configuration
+# Este arquivo configura o build do frontend hospedado no Amplify Hosting.
+# O backend (auth + API Lambda) é definido em amplify/backend.ts e provisionado
+# com `npx ampx sandbox` (local) ou via AWS Amplify Console / Gen 2 CLI.
+
 version: 1
-backend:
+frontend:
   phases:
     preBuild:
       commands:
-        - cd backend && npm ci
+        - cd frontend/admin && npm ci
     build:
       commands:
-        - cd backend && npx prisma generate
-        - cd backend && npx prisma migrate deploy
-        - cd backend && npm run build
+        - npm run build
+        - cd .. && npx ampx generate
   artifacts:
-    baseDirectory: backend/dist
+    baseDirectory: frontend/admin/dist
     files:
       - '**/*'
   cache:
     paths:
-      - backend/node_modules/**/*
-  # Variáveis de ambiente necessárias no console do AWS Amplify (backend):
-  # DATABASE_URL      - String de conexão do PostgreSQL (RDS/Aurora/Neon)
-  # JWT_SECRET        - Chave secreta para JWT
-  # GOOGLE_CLIENT_ID  - ID do cliente OAuth 2.0 do Google
-  # GOOGLE_CLIENT_SECRET - Secret do cliente OAuth 2.0 do Google
-  # GOOGLE_REDIRECT_URI - URI de redirecionamento (Ex: https://api.ubber.com/api/auth/google/callback)
-  # PORT              - Porta do servidor (padrão: 3000)
-  # JWT_EXPIRES_IN    - Expiração do token JWT (padrão: 7d)
-
-# Nota: cada frontend (passenger, driver, admin) tem seu próprio amplify.yml
-# na respectiva pasta com baseDirectory: dist. Crie 3 aplicações no console do
-# AWS Amplify, cada uma conectada a este repositório com o Root Directory:
-#   - ubber-passenger -> frontend/passenger
-#   - ubber-driver    -> frontend/driver
-#   - ubber-admin     -> frontend/admin
+      - frontend/admin/node_modules/**/*
