@@ -89,11 +89,84 @@ A documentação completa da API está em `backend/openapi.yaml` (OpenAPI 3.0).
 
 Conecte este repositório ao AWS Amplify. O `amplify.yml` builda o frontend web (`frontend/dist`) e publica como site estático. O backend deve ser provisionado separadamente (Ex: ECS/Fargate, EC2 ou Lambda) e sua URL informada em `VITE_API_URL`.
 
-Os apps mobile (Expo) podem ser publicados com EAS Build:
+### Publicação dos apps mobile (Expo)
+
+Cada app mobile está em seu próprio diretório e utiliza o EAS (Expo Application Services) para build e publicação:
+
+- `apps/passenger/` — Ubber Passageiro
+- `apps/driver/` — Ubber Motorista
+- `apps/admin/` — Ubber Administrador
+
+Cada um possui seu próprio `eas.json` com perfis de build (`development`, `preview`, `production`) e `submit`.
+
+**1. Instalar o EAS CLI**
 
 ```bash
-cd apps/passenger
-npx eas build
+npm install -g eas-cli
+# ou
+npx eas-cli@latest
+```
+
+**2. Inicializar o projeto no Expo (uma vez por app)**
+
+```bash
+cd apps/passenger   # repita para apps/driver e apps/admin
+npx eas init
+```
+
+Isso vincula o app à sua conta Expo e cria o projeto no painel da Expo.
+
+**3. Fazer build do app**
+
+```bash
+# Build para desenvolvimento (simulador / dispositivo com Expo Go)
+npx eas build --profile development
+
+# Build de pré-visualização (distribuição interna)
+npx eas build --profile preview
+
+# Build de produção (para lojas de aplicativos)
+npx eas build --profile production
+```
+
+O Android gera um `.apk` / `.aab` e o iOS gera um `.ipa`.
+
+**4. Enviar para as lojas de aplicativos**
+
+```bash
+npx eas submit --platform all   # ou --platform android / --platform ios
+```
+
+Antes de enviar, configure:
+- **Android:** conta de desenvolvedor no Google Play Console e service account JSON.
+- **iOS:** conta no Apple Developer Program, App Store Connect e certificados/distribution profiles.
+
+**5. Publicar atualizações over-the-air (OTA)**
+
+Para enviar atualizações JS sem passar pelas lojas:
+
+```bash
+npx expo publish
+```
+
+Isso publica uma nova versão do bundle JavaScript para usuários que já têm o app instalado.
+
+**Resumo dos comandos por app**
+
+```bash
+cd apps/passenger   # ou apps/driver, apps/admin
+npm install
+npx expo start          # iniciar localmente (Expo Go)
+npx eas build           # build de produção
+npx eas submit          # enviar para lojas
+```
+
+Os testes de cada app rodam com:
+
+```bash
+cd apps/<passenger|driver|admin>
+npm install
+npx jest
 ```
 
 ## Modelagem de dados (Prisma)
