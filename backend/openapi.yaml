@@ -346,6 +346,8 @@ components:
           default: 0
         vehicleId:
           type: string
+        vehicle:
+          $ref: '#/components/schemas/Vehicle'
       required: [id, userId, user, license]
 
     Vehicle:
@@ -446,6 +448,8 @@ components:
           type: string
         rideId:
           type: string
+        userId:
+          type: string
         amount:
           type: number
         status:
@@ -456,18 +460,20 @@ components:
         createdAt:
           type: string
           format: date-time
-      required: [id, rideId, amount, status, method]
+      required: [id, rideId, userId, amount, status, method]
 
     PaymentCreate:
       type: object
       properties:
         rideId:
           type: string
+        userId:
+          type: string
         amount:
           type: number
         method:
           type: string
-      required: [rideId, amount, method]
+      required: [rideId, userId, amount, method]
 
     Account:
       type: object
