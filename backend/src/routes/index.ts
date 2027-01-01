@@ -1,16 +1,16 @@
 import { Router } from 'express';
-import usersRouter from './users';
-import ridesRouter from './rides';
-import driversRouter from './drivers';
-import paymentsRouter from './payments';
-import authRouter from './auth';
+import authRoutes from '../modules/auth/auth.controller';
+import usersRoutes from '../modules/users/users.controller';
+import ridesRoutes from '../modules/rides/rides.controller';
+import driversRoutes from '../modules/drivers/drivers.controller';
+import paymentsRoutes from '../modules/payments/payments.controller';
 
 const router = Router();
 
-router.use('/auth', authRouter);
-router.use('/users', usersRouter);
-router.use('/rides', ridesRouter);
-router.use('/drivers', driversRouter);
-router.use('/payments', paymentsRouter);
+router.use('/auth', authRoutes);
+router.use('/users', usersRoutes);
+router.use('/rides', ridesRoutes);
+router.use('/drivers', driversRoutes);
+router.use('/payments', paymentsRoutes);
 
 export default router;

@@ -1,5 +1,9 @@
 import 'dotenv/config';
 import { app } from './app';
+import apiRouter from './routes/index';
+
+// Monta as rotas da API sob /api
+app.use('/api', apiRouter);
 
 // Exporta o handler da AWS Lambda (usado pelo Amplify / serverless-http)
 export { handler } from './lambda';

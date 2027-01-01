@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../services/api';
+import { apiRequest } from '../services/api';
 import { Badge } from '../shared/Badge';
 import { Button } from '../shared/Button';
 import { Loading } from '../shared/Loading';
@@ -9,11 +9,11 @@ interface DriverRow {
   id: string;
   name: string;
   email: string;
-  phone?: string;
+  phone?: string | null;
   status: string;
-  vehicle?: string;
-  plate?: string;
-  rating?: number;
+  vehicle?: string | null;
+  plate?: string | null;
+  rating?: number | null;
   createdAt: string;
 }
 
@@ -38,19 +38,24 @@ const statusLabel = (status: string) => {
 export default function DriverTable() {
   const [drivers, setDrivers] = useState<DriverRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const { token } = useAuth();
+  const { token, logout } = useAuth();
 
   useEffect(() => {
-    api.get<DriverRow[]>('/drivers', { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => setDrivers(res.data))
-      .catch(() => setDrivers([]))
+    apiRequest<any>('/drivers', { method: 'GET', token })
+      .then((res: any) => setDrivers(res?.data || []))
+      .catch((err: any) => {
+        if (err.response?.status === 401 || err.response?.status === 403) {
+          logout();
+        }
+        setDrivers([]);
+      })
       .finally(() => setLoading(false));
-  }, [token]);
+  }, [token, logout]);
 
   const toggleDriver = async (id: string, currentStatus: string) => {
     const newStatus = currentStatus === 'ONLINE' ? 'OFFLINE' : 'ONLINE';
     try {
-      await api.post(`/drivers/${id}/toggle`, {}, { headers: { Authorization: `Bearer ${token}` } });
+      await apiRequest(`/drivers/${id}/toggle-online`, { method: 'PATCH', token });
       setDrivers(drivers.map((d) => d.id === id ? { ...d, status: newStatus } : d));
     } catch {
       alert('Não foi possível alterar o status do motorista');

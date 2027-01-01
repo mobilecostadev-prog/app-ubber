@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../services/api';
+import { apiRequest } from '../services/api';
 import { Badge } from '../shared/Badge';
 import { Loading } from '../shared/Loading';
 
@@ -37,18 +37,23 @@ const statusLabel = (status: string) => {
 export default function PaymentTable() {
   const [payments, setPayments] = useState<PaymentRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const { token } = useAuth();
+  const { token, logout } = useAuth();
 
   useEffect(() => {
-    api.get<PaymentRow[]>('/payments', { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => setPayments(res.data))
-      .catch(() => setPayments([]))
+    apiRequest<any>('/payments', { method: 'GET', token })
+      .then((res: any) => setPayments(res?.data || []))
+      .catch((err: any) => {
+        if (err.response?.status === 401 || err.response?.status === 403) {
+          logout();
+        }
+        setPayments([]);
+      })
       .finally(() => setLoading(false));
-  }, [token]);
+  }, [token, logout]);
 
   if (loading) return <Loading message="Carregando pagamentos..." />;
 
-  const total = payments.reduce((acc, p) => p.status === 'PAID' ? acc + p.amount : acc, 0);
+  const total = payments.reduce((acc, p) => (p.status === 'PAID' || p.status === 'COMPLETED') ? acc + p.amount : acc, 0);
 
   return (
     <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflow: 'hidden' }}>

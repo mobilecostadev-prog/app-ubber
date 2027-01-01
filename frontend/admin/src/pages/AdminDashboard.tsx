@@ -3,7 +3,7 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import StatCard from '../components/StatCard';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../services/api';
+import { apiRequest } from '../services/api';
 
 interface DashboardStats {
   totalUsers: number;
@@ -29,16 +29,16 @@ export default function AdminDashboard() {
 
       try {
         const [usersRes, driversRes, ridesRes, paymentsRes] = await Promise.all([
-          api.get('/users', { headers: { Authorization: `Bearer ${token}` } }),
-          api.get('/drivers', { headers: { Authorization: `Bearer ${token}` } }),
-          api.get('/rides', { headers: { Authorization: `Bearer ${token}` } }),
-          api.get('/payments', { headers: { Authorization: `Bearer ${token}` } }),
+          apiRequest<any>('/users', { method: 'GET', token }),
+          apiRequest<any>('/drivers', { method: 'GET', token }),
+          apiRequest<any>('/rides', { method: 'GET', token }),
+          apiRequest<any>('/payments', { method: 'GET', token }),
         ]);
 
-        const users = usersRes.data || [];
-        const drivers = driversRes.data || [];
-        const rides = ridesRes.data || [];
-        const payments = paymentsRes.data || [];
+        const users = usersRes?.data || [];
+        const drivers = driversRes?.data || [];
+        const rides = ridesRes?.data || [];
+        const payments = paymentsRes?.data || [];
 
         const today = new Date();
         today.setHours(0, 0, 0, 0);
@@ -50,7 +50,7 @@ export default function AdminDashboard() {
         }).length;
 
         const monthlyRevenue = payments
-          .filter((p: any) => p.status === 'PAID' || p.status === 'COMPLETED')
+          .filter((p: any) => p.status === 'COMPLETED' || p.status === 'PAID')
           .reduce((acc: number, p: any) => acc + (p.amount || p.price || 0), 0);
 
         setStats({

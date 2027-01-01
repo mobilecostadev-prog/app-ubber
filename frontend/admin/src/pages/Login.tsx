@@ -6,31 +6,20 @@ import { Input } from '../shared/Input';
 import { Card } from '../shared/Card';
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, isLoading } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
     try {
-      // Demonstração - em produção chamaria a API de auth
-      const mockUser = {
-        id: 'admin-1',
-        email,
-        name: 'Administrador',
-        role: 'ADMIN',
-      };
-      login('mock-token-' + Date.now(), mockUser);
+      await login(email, password);
       navigate('/dashboard');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Erro ao fazer login');
-    } finally {
-      setLoading(false);
+      setError(err.message || err.response?.data?.message || 'Erro ao fazer login');
     }
   };
 
@@ -54,12 +43,12 @@ export default function Login() {
           <Input label="E-mail" type="email" value={email} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)} required />
           <Input label="Senha" type="password" value={password} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)} required />
 
-          <Button type="submit" variant="primary" disabled={loading}>
+          <Button type="submit" variant="primary" disabled={isLoading}>
             Entrar
           </Button>
 
           <div style={{ marginTop: 24, textAlign: 'center', color: '#6b7280', fontSize: 14 }}>
-            Demonstração: use qualquer e-mail e senha
+            Demonstração: use qualquer e-mail e senha cadastrados no backend
           </div>
         </form>
       </Card>

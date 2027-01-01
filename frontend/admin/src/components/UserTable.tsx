@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../services/api';
+import { apiRequest } from '../services/api';
 import { Badge } from '../shared/Badge';
 import { Button } from '../shared/Button';
 import { Loading } from '../shared/Loading';
@@ -9,7 +9,7 @@ interface UserRow {
   id: string;
   email: string;
   name: string;
-  phone?: string;
+  phone?: string | null;
   role: string;
   createdAt: string;
 }
@@ -17,14 +17,19 @@ interface UserRow {
 export default function UserTable() {
   const [users, setUsers] = useState<UserRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const { token } = useAuth();
+  const { token, logout } = useAuth();
 
   useEffect(() => {
-    api.get<UserRow[]>('/users', { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => setUsers(res.data))
-      .catch(() => setUsers([]))
+    apiRequest<any>('/users', { method: 'GET', token })
+      .then((res: any) => setUsers(res?.data || []))
+      .catch((err: any) => {
+        if (err.response?.status === 401 || err.response?.status === 403) {
+          logout();
+        }
+        setUsers([]);
+      })
       .finally(() => setLoading(false));
-  }, [token]);
+  }, [token, logout]);
 
   if (loading) return <Loading message="Carregando usuários..." />;
 

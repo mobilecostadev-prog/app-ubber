@@ -1,0 +1,52 @@
+{
+  "vercel": {
+    "project": "ubber-api",
+    "rootDirectory": "backend",
+    "env": [
+      "DATABASE_URL",
+      "JWT_SECRET",
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "GOOGLE_REDIRECT_URI",
+      "PORT",
+      "JWT_EXPIRES_IN"
+    ]
+  },
+  "vercelFrontendAdmin": {
+    "project": "ubber-admin",
+    "rootDirectory": "frontend/admin",
+    "env": [
+      "VITE_API_URL"
+    ]
+  },
+  "amplify": {
+    "backend": {
+      "rootDirectory": "backend",
+      "env": [
+        "DATABASE_URL",
+        "JWT_SECRET",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "GOOGLE_REDIRECT_URI",
+        "PORT"
+      ]
+    },
+    "frontends": [
+      {
+        "project": "ubber-passenger",
+        "rootDirectory": "frontend/passenger",
+        "env": ["VITE_API_URL"]
+      },
+      {
+        "project": "ubber-driver",
+        "rootDirectory": "frontend/driver",
+        "env": ["VITE_API_URL"]
+      },
+      {
+        "project": "ubber-admin",
+        "rootDirectory": "frontend/admin",
+        "env": ["VITE_API_URL"]
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import apiRouter from './routes/index';
+import { apiErrorHandler } from './shared/http-error.handler';
 
 export const app = express();
 
@@ -13,6 +13,10 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'ubber-backend' });
 });
 
-app.use('/api', apiRouter);
+// Rotas da API montadas pelo index.ts
+// app.use('/api', apiRouter);
+
+// Middleware de tratamento de erros unificado (deve ser o último)
+app.use(apiErrorHandler);
 
 export default app;
