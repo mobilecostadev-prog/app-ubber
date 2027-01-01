@@ -1,0 +1,21 @@
+{
+  "app": "ubber-passenger",
+  "environment": "production",
+  "rootDirectory": "frontend/passenger",
+  "framework": "vite",
+  "buildCommand": "npm ci && npm run build",
+  "artifactsDirectory": "dist",
+  "cache": [
+    "frontend/passenger/node_modules/**/*"
+  ],
+  "environmentVariables": {
+    "VITE_API_URL": "https://api.ubber.com/api"
+  },
+  "routes": [
+    {
+      "source": "/<*>",
+      "target": "/index.html",
+      "status": "200"
+    }
+  ]
+}

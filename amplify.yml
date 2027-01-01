@@ -22,33 +22,9 @@ backend:
   # GOOGLE_CLIENT_SECRET - Secret do cliente OAuth 2.0 do Google
   # GOOGLE_REDIRECT_URI - URI de redirecionamento (Ex: https://api.ubber.com/api/auth/google/callback)
 
-frontend:
-  phases:
-    preBuild:
-      commands:
-        - cd frontend/passenger && npm install
-        - cd frontend/driver && npm install
-        - cd frontend/admin && npm install
-    build:
-      commands:
-        - cd frontend/passenger && npm run build
-        - cd frontend/driver && npm run build
-        - cd frontend/admin && npm run build
-  artifacts:
-    baseDirectory: frontend/passenger/dist
-    files:
-      - '**/*'
-  cache:
-    paths:
-      - frontend/passenger/node_modules/**/*
-      - frontend/driver/node_modules/**/*
-      - frontend/admin/node_modules/**/*
-  # Para obter 3 URLs distintas no AWS Amplify (passenger, driver, admin),
-  # crie 3 aplicações no console do Amplify, cada uma conectada a este repositório:
-  #
-  # 1. Aplicação "ubber-passenger": baseDirectory = frontend/passenger/dist
-  # 2. Aplicação "ubber-driver":     baseDirectory = frontend/driver/dist
-  # 3. Aplicação "ubber-admin":      baseDirectory = frontend/admin/dist
-  #
-  # Cada aplicação precisa da variável de ambiente VITE_API_URL apontando
-  # para o backend provisionado separadamente (Ex: ECS/Fargate, EC2 ou Lambda).
+# Nota: cada frontend (passenger, driver, admin) tem seu próprio amplify.yml
+# na respectiva pasta com baseDirectory: dist. Crie 3 aplicações no console do
+# AWS Amplify, cada uma conectada a este repositório com o Root Directory:
+#   - ubber-passenger -> frontend/passenger
+#   - ubber-driver    -> frontend/driver
+#   - ubber-admin     -> frontend/admin
